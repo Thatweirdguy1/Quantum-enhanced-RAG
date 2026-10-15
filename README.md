@@ -198,7 +198,9 @@ in the report can be traced back to the exact configuration. All seeds are fixed
 python -m streamlit run qrag/workbench.py
 ```
 
-The dark workbench starts on `127.0.0.1:8501`. Evaluation and security tabs read
+The dark-by-default workbench starts on `127.0.0.1:8501`; use the sidebar
+**Light theme** switch to change its appearance for the current session.
+Evaluation and security tabs read
 `results/experiment.json` without loading models. A live query loads the SciFact
 corpus, cached embeddings and trained kernel, then uses local Ollama for query
 embedding. Enable answer generation to use `qwen3.5` and the independent

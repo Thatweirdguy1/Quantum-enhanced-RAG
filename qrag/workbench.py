@@ -28,22 +28,53 @@ from qrag.security import injection_risk, validate_query
 
 st.set_page_config(page_title="Q-RAG Research Workbench", page_icon="Q",
                    layout="wide", initial_sidebar_state="expanded")
-st.markdown("""<style>
-  :root { --line:#293247; --muted:#AEBBD0; --panel:#121826; }
-  .stApp { background:#080B12; }
-  [data-testid="stSidebar"] { background:#0D111B; border-right:1px solid var(--line); }
-  h1,h2,h3 { letter-spacing:-.025em; }
-  h1 { color:#F2F5FA; }
-  p,li { line-height:1.55; }
-  [data-testid="stMetric"] { background:var(--panel); border:1px solid var(--line);
-    border-radius:8px; padding:16px; min-height:106px; }
-  [data-testid="stMetricLabel"] { color:var(--muted); }
-  [data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:8px; }
-  div.stButton > button[kind="primary"] { background:#8B7CF6; color:#080B12; border:0; }
-  div.stButton > button { min-height:42px; }
-  div[data-baseweb="tab-list"] { border-bottom:1px solid var(--line); gap:8px; }
-  div[data-baseweb="tab"] { font-weight:600; }
-  :focus-visible { outline:2px solid #8B7CF6!important; outline-offset:2px; }
+light_theme = st.sidebar.toggle("Light theme", value=False)
+colors = ({"bg": "#F6F8FC", "sidebar": "#FFFFFF", "panel": "#FFFFFF",
+           "text": "#182033", "muted": "#4B5870", "line": "#CBD5E1",
+           "accent": "#6D5CE7", "button_text": "#FFFFFF", "scheme": "light"}
+          if light_theme else
+          {"bg": "#080B12", "sidebar": "#0D111B", "panel": "#121826",
+           "text": "#F2F5FA", "muted": "#AEBBD0", "line": "#293247",
+           "accent": "#8B7CF6", "button_text": "#080B12", "scheme": "dark"})
+light_widgets = ("""[data-testid="stHeader"] { background:#F6F8FC!important; }
+  [data-baseweb="input"], [data-baseweb="base-input"],
+  [data-baseweb="textarea"], [data-baseweb="select"] > div,
+  [data-testid="stTextInputRootElement"], [data-testid="stFileUploader"] section {
+    background:#FFFFFF!important; color:#182033!important;
+    border-color:#CBD5E1!important; }
+  [data-baseweb="input"] input, [data-baseweb="textarea"] textarea,
+  [data-testid="stTextInputField"] {
+    background:#FFFFFF!important; color:#182033!important; }
+  [data-baseweb="input"] input::placeholder,
+  [data-testid="stTextInputField"]::placeholder { color:#64748B!important; }
+  [data-testid="stButton"] button, [data-testid="stFormSubmitButton"] button {
+    background:#FFFFFF!important; color:#182033!important;
+    border:1px solid #CBD5E1!important; }
+  [data-testid="stButton"] button p, [data-testid="stFormSubmitButton"] button p {
+    color:inherit!important; }
+  [data-testid="stFormSubmitButton"] [data-testid="stBaseButton-primaryFormSubmit"] {
+    background:#6D5CE7!important; color:#FFFFFF!important; border:0!important; }"""
+                 if light_theme else "")
+st.markdown(f"""<style>
+  :root {{ color-scheme:{colors['scheme']}; --line:{colors['line']};
+    --muted:{colors['muted']}; --panel:{colors['panel']};
+    --background-color:{colors['bg']}; --secondary-background-color:{colors['panel']};
+    --text-color:{colors['text']}; --primary-color:{colors['accent']}; }}
+  .stApp {{ background:{colors['bg']}; color:{colors['text']}; }}
+  [data-testid="stSidebar"] {{ background:{colors['sidebar']}; border-right:1px solid var(--line); }}
+  .stApp h1,.stApp h2,.stApp h3,.stApp p,.stApp label {{ color:{colors['text']}; }}
+  h1,h2,h3 {{ letter-spacing:-.025em; }}
+  p,li {{ line-height:1.55; }}
+  [data-testid="stMetric"] {{ background:var(--panel); border:1px solid var(--line);
+    border-radius:8px; padding:16px; min-height:106px; }}
+  [data-testid="stMetricLabel"] {{ color:var(--muted); }}
+  [data-testid="stDataFrame"] {{ border:1px solid var(--line); border-radius:8px; }}
+  div.stButton > button[kind="primary"] {{ background:{colors['accent']}; color:{colors['button_text']}; border:0; }}
+  div.stButton > button {{ min-height:42px; }}
+  div[data-baseweb="tab-list"] {{ border-bottom:1px solid var(--line); gap:8px; }}
+  div[data-baseweb="tab"] {{ font-weight:600; }}
+  :focus-visible {{ outline:2px solid {colors['accent']}!important; outline-offset:2px; }}
+  {light_widgets}
 </style>""", unsafe_allow_html=True)
 
 

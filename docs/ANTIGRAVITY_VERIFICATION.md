@@ -21,7 +21,7 @@ The tested archive, automated checks, and CI passed. A subsequent live Streamlit
 | **GitHub Actions CI (`ci.yml`)** | Commit `6899d36` clean | Run #8: `completed`, conclusion: `success` (Ubuntu & Windows) | **PASS** |
 | **GitHub CodeQL Analysis** | Extended scanning clean | Run #26: `completed`, conclusion: `success` (0 open alerts) | **PASS** |
 | **License Alignment (Tracked)** | PolyForm Noncommercial 1.0.0 | Verified in `LICENSE`, `README.md`, `docs/research_paper.md`, `deliverables/` | **PASS** |
-| **Streamlit Modes & Features** | Workbench, Ingestion, Fallbacks | Live SciFact Full Q-RAG retrieval, three-mode comparison, generation, separate-model judge, and ranked CSV export passed; upload path was not exercised | **PARTIAL** |
+| **Streamlit Modes & Features** | Workbench, Ingestion, Fallbacks | Live SciFact retrieval, comparison, generation, judge, CSV export, plus TXT/PDF upload and small-corpus Grover bypass passed | **PASS for tested paths** |
 | **Deliverables & PDF Previews** | Document integrity & page counts | PDF page counts: Paper 27, Lit Review 39, Diary 9; human visual review not recorded | **PARTIAL** |
 | **Stitch Mockup Licensing** | Must not claim MIT if published | Line 495 of untracked `about_methodology/code.html` claims MIT | **DEFECT (Low)** |
 
@@ -146,14 +146,16 @@ Generated deliverables were checked for text and structure. PDF page counts are 
 
 ## 7. Subsequent live workbench smoke test (15 October 2026)
 
-Streamlit launched on `127.0.0.1:8501` with installed `bge-m3:latest`, `qwen3.5:latest`, and `deepseek-r1:8b` Ollama models. In the browser, the SciFact question “Does vitamin D supplementation reduce mortality?” returned five ranked passages in Full Q-RAG mode (9,532.0 ms retrieval time, 98 candidates). The Compare modes action completed and displayed its results table. With “Generate and judge answer” enabled, the same question produced a cited answer and an independent judge result (relevance 0.90, grounded: yes). Generation took substantially longer than retrieval. The user subsequently supplied the manually downloaded `qrag_retrieval.csv`; it contains the expected six columns and five ranked rows, with nonempty passages and the same five titles and scores shown in the UI. TXT/PDF upload and its fallback behavior were not exercised in this smoke test.
+Streamlit launched on `127.0.0.1:8501` with installed `bge-m3:latest`, `qwen3.5:latest`, and `deepseek-r1:8b` Ollama models. In the browser, the SciFact question “Does vitamin D supplementation reduce mortality?” returned five ranked passages in Full Q-RAG mode (9,532.0 ms retrieval time, 98 candidates). The Compare modes action completed and displayed its results table. With “Generate and judge answer” enabled, the same question produced a cited answer and an independent judge result (relevance 0.90, grounded: yes). Generation took substantially longer than retrieval. The user subsequently supplied the manually downloaded `qrag_retrieval.csv`; it contains the expected six columns and five ranked rows, with nonempty passages and the same five titles and scores shown in the UI.
+
+In a later browser run, one short UTF-8 TXT and one text-extractable PDF were uploaded and indexed together as two passages. A Full Q-RAG query returned both uploaded passages (PDF first, TXT second); the retrieval trace explicitly recorded Grover as skipped because there were "fewer than four candidates". The sidebar light-theme switch was also exercised, and the light page, sidebar, input text, and input background were checked for contrast. These are temporary test fixtures, not submitted research data.
 
 ## 8. Prioritized Defect Register
 
 | Defect ID | Severity | Location | Description | Recommended Remediation |
 |---|---|---|---|---|
 | **D1** | **Low** | `stitch_q_rag_research_workbench/stitch_q_rag_research_workbench/about_methodology/code.html:495` | Untracked Stitch HTML mockup states: *"Code, statevector simulation logs, and adversarial probe datasets are archived under open MIT and CC-BY-4.0 licensing."* | Correct the software-license claim before tracking or sharing the mockup; verify any separate dataset or content license before retaining a CC-BY-4.0 claim. |
-| **D2** | **Informational** | `results/verification.json` | Records `git_commit: "f1ec08d"`, which is 3 commits behind current `HEAD` (`6899d36`). | Run `python -m scripts.verify` if an updated automated checkpoint artifact is desired. |
+| **D2** | **Informational** | `results/verification.json` | Records `git_commit: "f1ec08d"`, the source revision used for that verification run; later documentation/UI commits do not change its provenance. | Rerun `python -m scripts.verify` only if a fresh automated checkpoint artifact is required. |
 | **D3** | **Informational** | `build/_paper_resolved.txt` | Stale intermediate text dump from 26 August 2026 reflecting an earlier draft with 68 tests. | Exclude this obsolete, ignored file from submission; the current build command uses and removes a differently named temporary file. |
 | **D4** | **Informational** | Root working directory | Stray untracked backtick file `` ` `` present. | Remove or add to `.gitignore`. |
 
@@ -161,4 +163,4 @@ Streamlit launched on `127.0.0.1:8501` with installed `bge-m3:latest`, `qwen3.5:
 
 ## 9. Final Recommendation
 
-The automated test, security, CI, archive, live SciFact workbench, and ranked CSV export checks pass. Before calling the complete project submission-ready, inspect the final document pages, TOCs, and logos visually; an upload/fallback check is also advisable. Do not include the untracked Stitch mockup without correcting its license claim.
+The automated test, security, CI, archive, live SciFact workbench, upload/fallback, and ranked CSV export checks pass. Before calling the complete project submission-ready, inspect the final document pages, TOCs, and logos visually. Do not include the untracked Stitch mockup without correcting its license claim.
