@@ -150,6 +150,8 @@ Streamlit launched on `127.0.0.1:8501` with installed `bge-m3:latest`, `qwen3.5:
 
 In a later browser run, one short UTF-8 TXT and one text-extractable PDF were uploaded and indexed together as two passages. A Full Q-RAG query returned both uploaded passages (PDF first, TXT second); the retrieval trace explicitly recorded Grover as skipped because there were "fewer than four candidates". The sidebar light-theme switch was also exercised, and the light page, sidebar, input text, and input background were checked for contrast. These are temporary test fixtures, not submitted research data.
 
+The workbench UI was subsequently checked with an icon-only sun/moon theme button and hover tooltip. In light mode the sidebar collapse and reopen icons were verified at high contrast; the collapse control remains visible without hovering. Live retrieval, upload indexing, and mode comparison completed with Streamlit skeleton/status/progress feedback and no application error.
+
 ## 8. Prioritized Defect Register
 
 | Defect ID | Severity | Location | Description | Recommended Remediation |

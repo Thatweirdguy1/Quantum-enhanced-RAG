@@ -199,7 +199,8 @@ python -m streamlit run qrag/workbench.py
 ```
 
 The dark-by-default workbench starts on `127.0.0.1:8501`; use the sidebar
-**Light theme** switch to change its appearance for the current session.
+sun/moon button to change its appearance for the current session. Long-running
+indexing and retrieval show a skeleton, stage progress, and status indicator.
 Evaluation and security tabs read
 `results/experiment.json` without loading models. A live query loads the SciFact
 corpus, cached embeddings and trained kernel, then uses local Ollama for query

@@ -28,7 +28,12 @@ from qrag.security import injection_risk, validate_query
 
 st.set_page_config(page_title="Q-RAG Research Workbench", page_icon="Q",
                    layout="wide", initial_sidebar_state="expanded")
-light_theme = st.sidebar.toggle("Light theme", value=False)
+light_theme = st.session_state.get("light_theme", False)
+if st.sidebar.button("🌙" if light_theme else "☀️", key="theme_switch",
+                     help="Switch to dark mode" if light_theme else "Switch to light mode",
+                     type="tertiary"):
+    st.session_state["light_theme"] = not light_theme
+    st.rerun()
 colors = ({"bg": "#F6F8FC", "sidebar": "#FFFFFF", "panel": "#FFFFFF",
            "text": "#182033", "muted": "#4B5870", "line": "#CBD5E1",
            "accent": "#6D5CE7", "button_text": "#FFFFFF", "scheme": "light"}
@@ -37,6 +42,12 @@ colors = ({"bg": "#F6F8FC", "sidebar": "#FFFFFF", "panel": "#FFFFFF",
            "text": "#F2F5FA", "muted": "#AEBBD0", "line": "#293247",
            "accent": "#8B7CF6", "button_text": "#080B12", "scheme": "dark"})
 light_widgets = ("""[data-testid="stHeader"] { background:#F6F8FC!important; }
+  [data-testid="stSidebarCollapseButton"] { visibility:visible!important; }
+  [data-testid="stSidebarCollapseButton"] button,
+  [data-testid="stSidebarCollapseButton"] span,
+  [data-testid="stExpandSidebarButton"],
+  [data-testid="stExpandSidebarButton"] span {
+    color:#182033!important; opacity:1!important; }
   [data-baseweb="input"], [data-baseweb="base-input"],
   [data-baseweb="textarea"], [data-baseweb="select"] > div,
   [data-testid="stTextInputRootElement"], [data-testid="stFileUploader"] section {
@@ -62,6 +73,19 @@ st.markdown(f"""<style>
     --text-color:{colors['text']}; --primary-color:{colors['accent']}; }}
   .stApp {{ background:{colors['bg']}; color:{colors['text']}; }}
   [data-testid="stSidebar"] {{ background:{colors['sidebar']}; border-right:1px solid var(--line); }}
+  .st-key-theme_switch button {{ font-size:1.35rem; min-height:2.5rem;
+    min-width:2.5rem; border-radius:50%; }}
+  [data-testid="stSidebarCollapseButton"] button,
+  [data-testid="stExpandSidebarButton"] {{ position:relative; }}
+  [data-testid="stSidebarCollapseButton"] button::after,
+  [data-testid="stExpandSidebarButton"]::after {{ position:absolute; top:2.2rem;
+    right:0; padding:.3rem .55rem; background:var(--panel); color:{colors['text']};
+    border:1px solid var(--line); border-radius:5px; white-space:nowrap;
+    font:12px sans-serif; opacity:0; pointer-events:none; z-index:1000; }}
+  [data-testid="stSidebarCollapseButton"] button::after {{ content:"Collapse sidebar"; }}
+  [data-testid="stExpandSidebarButton"]::after {{ content:"Open sidebar"; }}
+  [data-testid="stSidebarCollapseButton"] button:hover::after,
+  [data-testid="stExpandSidebarButton"]:hover::after {{ opacity:1; }}
   .stApp h1,.stApp h2,.stApp h3,.stApp p,.stApp label {{ color:{colors['text']}; }}
   h1,h2,h3 {{ letter-spacing:-.025em; }}
   p,li {{ line-height:1.55; }}
@@ -106,17 +130,21 @@ def active_runtime(corpus: str):
     return runtime()
 
 
-def run_query(rt, query: str, top_k: int, mode: str, answer: bool):
+def run_query(rt, query: str, top_k: int, mode: str, answer: bool, progress):
     query = validate_query(query)
+    progress(20, "Embedding the question…")
     vector = rt.embedder.encode([query])[0]
+    progress(45, "Ranking passages…")
     result = pipeline_for(rt, mode).retrieve(uuid.uuid4().hex, query,
                                              top_k=top_k, query_vector=vector)
     docs = [rt.dataset.doc(doc_id) for doc_id in result.ranked]
     generated = judged = None
     if answer:
+        progress(65, "Generating a grounded answer…")
         passages = [doc.content for doc in docs]
         ids = [doc.doc_id for doc in docs]
         generated = rt.generator.generate(query, passages, ids)
+        progress(85, "Checking relevance and grounding…")
         judged = rt.judge.evaluate(query, generated.text, passages, ids)
     return result, docs, generated, judged
 
@@ -147,36 +175,48 @@ def show_hits(result, docs, *, key: str):
             st.caption(f"Document ID: {doc.doc_id} · Injection risk: {risk}")
             st.write(doc.content)
     st.download_button("Download results CSV", hits_csv(result, docs),
-                       file_name="qrag_retrieval.csv", mime="text/csv", key=key)
+                       file_name="qrag_retrieval.csv", mime="text/csv", key=key,
+                       help="Save the ranked passages and scores for this query")
 
 
 st.sidebar.markdown("### Q-RAG")
 st.sidebar.caption("Research workbench · local simulator")
-corpus = st.sidebar.radio("Corpus", ["SciFact", "Uploaded files"])
+corpus = st.sidebar.radio("Corpus", ["SciFact", "Uploaded files"],
+                          help="Choose the benchmark corpus or your session-only uploads")
 if corpus == "Uploaded files":
     uploads = st.sidebar.file_uploader("TXT or PDF documents", type=["txt", "pdf"],
                                        accept_multiple_files=True,
+                                       help="Upload extractable text files or PDFs, up to 10 MB each",
                                        on_change=lambda: st.session_state.pop("uploaded_runtime", None))
-    if st.sidebar.button("Index uploaded files"):
-        try:
-            with st.spinner("Extracting and embedding passages…"):
-                dataset = ingest_documents([(item.name, item.getvalue()) for item in uploads])
-                base = runtime()
-                vectors = base.embedder.encode([doc.content for doc in dataset.documents])
-                dense, bm25 = build_indexes(dataset, vectors)
-                pipeline = QRAG(dataset, dense, bm25, {}, base.pipeline.kernel,
-                                base.pipeline.cfg)
-                st.session_state["uploaded_runtime"] = Runtime(
-                    pipeline, dataset, base.embedder, base.generator, base.judge)
-            st.sidebar.success(f"Indexed {len(dataset.documents)} passages")
-        except Exception as exc:
-            st.sidebar.error(f"Indexing failed: {exc}")
+    if st.sidebar.button("Index uploaded files", help="Build a temporary search index from these files"):
+        with st.sidebar.status("Indexing uploaded files…", expanded=True) as status:
+            bar = st.progress(0, text="Extracting passages…")
+            try:
+                with st.skeleton(height=72):
+                    dataset = ingest_documents([(item.name, item.getvalue()) for item in uploads])
+                    bar.progress(30, text="Loading embedding model…")
+                    base = runtime()
+                    bar.progress(55, text="Embedding passages…")
+                    vectors = base.embedder.encode([doc.content for doc in dataset.documents])
+                    bar.progress(85, text="Building search indexes…")
+                    dense, bm25 = build_indexes(dataset, vectors)
+                    pipeline = QRAG(dataset, dense, bm25, {}, base.pipeline.kernel,
+                                    base.pipeline.cfg)
+                    st.session_state["uploaded_runtime"] = Runtime(
+                        pipeline, dataset, base.embedder, base.generator, base.judge)
+                bar.progress(100, text="Index ready")
+                status.update(label=f"Indexed {len(dataset.documents)} passages",
+                              state="complete", expanded=False)
+            except Exception as exc:
+                status.update(label="Indexing failed", state="error")
+                st.error(f"Indexing failed: {exc}")
     if "uploaded_runtime" in st.session_state:
         st.sidebar.caption(f"{len(st.session_state['uploaded_runtime'].dataset.documents)} uploaded passages indexed in this session")
         st.sidebar.caption("The phase kernel was trained on SciFact; quality on these files is unvalidated.")
 mode = st.sidebar.radio("Retrieval mode", ["Classical", "Kernel", "Full Q-RAG"],
                         index=2, help="The full mode includes interference, Grover and QAOA.")
-top_k = st.sidebar.slider("Results to retrieve", 1, 20, 5)
+top_k = st.sidebar.slider("Results to retrieve", 1, 20, 5,
+                          help="Number of ranked passages shown and available to the answer model")
 generate_answer = st.sidebar.checkbox("Generate and judge answer", value=False,
                                        help="Uses local Ollama generator and a separate judge model; may take minutes.")
 st.sidebar.divider()
@@ -192,14 +232,23 @@ with workbench:
     with st.form("search"):
         query = st.text_input("Research question", placeholder="Does vitamin D supplementation reduce mortality?",
                               max_chars=2000)
-        submitted = st.form_submit_button("Run retrieval", type="primary")
+        submitted = st.form_submit_button("Run retrieval", type="primary",
+                                          help="Search the selected corpus in the chosen mode")
     if submitted:
-        try:
-            with st.spinner("Searching the corpus and, if selected, generating an answer…"):
-                st.session_state["run"] = (mode, query, *run_query(active_runtime(corpus), query, top_k,
-                                                                    mode, generate_answer))
-        except Exception as exc:
-            st.error(f"Run failed: {exc}")
+        st.session_state.pop("run", None)
+        with st.status("Running retrieval…", expanded=True) as status:
+            bar = st.progress(0, text="Loading corpus and models…")
+            try:
+                with st.skeleton(height=140):
+                    rt = active_runtime(corpus)
+                    result = run_query(rt, query, top_k, mode, generate_answer,
+                                       lambda value, label: bar.progress(value, text=label))
+                    st.session_state["run"] = (mode, query, *result)
+                bar.progress(100, text="Ready")
+                status.update(label="Retrieval complete", state="complete", expanded=False)
+            except Exception as exc:
+                status.update(label="Run failed", state="error")
+                st.error(f"Run failed: {exc}")
     if "run" in st.session_state:
         run_mode, run_query_text, result, docs, generated, judged = st.session_state["run"]
         st.caption(f"Query: {run_query_text} · Mode: {run_mode}")
@@ -227,19 +276,28 @@ with compare:
     st.caption("Runs the same query vector through all three modes. Full Q-RAG can take about a second after model loading.")
     with st.form("comparison"):
         comparison_query = st.text_input("Comparison question", value=query or "Does vitamin D supplementation reduce mortality?")
-        compare_now = st.form_submit_button("Compare modes")
+        compare_now = st.form_submit_button("Compare modes",
+                                            help="Run Classical, Kernel, and Full Q-RAG on one question")
     if compare_now:
-        try:
-            with st.spinner("Running three retrieval modes…"):
-                rt = active_runtime(corpus)
-                text = validate_query(comparison_query)
-                vector = rt.embedder.encode([text])[0]
-                st.session_state["comparison_results"] = {
-                    name: pipeline_for(rt, name).retrieve(uuid.uuid4().hex, text,
-                                                          top_k=top_k, query_vector=vector)
-                    for name in ("Classical", "Kernel", "Full Q-RAG")}
-        except Exception as exc:
-            st.error(f"Comparison failed: {exc}")
+        st.session_state.pop("comparison_results", None)
+        with st.status("Comparing retrieval modes…", expanded=True) as status:
+            bar = st.progress(0, text="Embedding comparison question…")
+            try:
+                with st.skeleton(height=150):
+                    rt = active_runtime(corpus)
+                    text = validate_query(comparison_query)
+                    vector = rt.embedder.encode([text])[0]
+                    results = {}
+                    for index, name in enumerate(("Classical", "Kernel", "Full Q-RAG"), 1):
+                        bar.progress(index * 25, text=f"Running {name}…")
+                        results[name] = pipeline_for(rt, name).retrieve(
+                            uuid.uuid4().hex, text, top_k=top_k, query_vector=vector)
+                    st.session_state["comparison_results"] = results
+                bar.progress(100, text="Comparison ready")
+                status.update(label="Comparison complete", state="complete", expanded=False)
+            except Exception as exc:
+                status.update(label="Comparison failed", state="error")
+                st.error(f"Comparison failed: {exc}")
     if "comparison_results" in st.session_state:
         results = st.session_state["comparison_results"]
         st.dataframe([{"Mode": name, "Retrieval ms": round(res.latency_ms, 1),
@@ -273,7 +331,8 @@ with evaluation:
         csv_path = RESULTS_DIR / "experiment.csv"
         if csv_path.exists():
             st.download_button("Download per-query CSV", csv_path.read_bytes(),
-                               file_name="qrag_experiment.csv", mime="text/csv")
+                               file_name="qrag_experiment.csv", mime="text/csv",
+                               help="Save the recorded per-query experiment results")
 
 with security:
     st.subheader("Adversarial corpus experiment")
