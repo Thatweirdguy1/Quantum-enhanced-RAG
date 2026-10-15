@@ -29,8 +29,9 @@ from qrag.security import injection_risk, validate_query
 st.set_page_config(page_title="Q-RAG Research Workbench", page_icon="Q",
                    layout="wide", initial_sidebar_state="expanded")
 light_theme = st.session_state.get("light_theme", False)
-if st.sidebar.button("🌙" if light_theme else "☀️", key="theme_switch",
+if st.sidebar.button("Switch theme", key="theme_switch",
                      help="Switch to dark mode" if light_theme else "Switch to light mode",
+                     icon=":material/dark_mode:" if light_theme else ":material/light_mode:",
                      type="tertiary"):
     st.session_state["light_theme"] = not light_theme
     st.rerun()
@@ -75,6 +76,10 @@ st.markdown(f"""<style>
   [data-testid="stSidebar"] {{ background:{colors['sidebar']}; border-right:1px solid var(--line); }}
   .st-key-theme_switch button {{ font-size:1.35rem; min-height:2.5rem;
     min-width:2.5rem; border-radius:50%; }}
+  .st-key-theme_switch button p {{ position:absolute; width:1px; height:1px;
+    overflow:hidden; clip-path:inset(50%); white-space:nowrap; }}
+  .st-key-theme_switch [data-testid="stIconMaterial"] {{
+    color:{colors['text']}!important; font-size:1.35rem; }}
   [data-testid="stSidebarCollapseButton"] button,
   [data-testid="stExpandSidebarButton"] {{ position:relative; }}
   [data-testid="stSidebarCollapseButton"] button::after,
