@@ -1,0 +1,7 @@
+# Repository audit · 14 December 2026 IST
+
+- Original checkout `main` at `f0225f9b9767351467eb4d7511a9a5217acc6cc6`. Created `codex/qrag-major-project` from that commit with the incoming modified and untracked files in place. The configured remote is `Thatweirdguy1/Quantum-enhanced-RAG`. No external writes.
+- The eight original result files have SHA-256 fingerprints in [the baseline manifest](../results/reproduced/day1-historical-sha256.txt). SciFact ZIP, extracted corpus, train/test qrels, four cached BGE-M3 matrices and a phase checkpoint exist. The historical JSON contains 300 per-query metric vectors per arm, and historical CSV contains query records.
+- Local resources are Windows, Python 3.13.15, 16 logical processors, 15.3 GiB RAM, RTX 3050 Laptop GPU (6 GB), and about 72 GiB free disk at discovery. Ollama served its local model list. BGE-M3, Qwen 3 4B Instruct, qwen3.5 and the configured DeepSeek judge model were installed. No provider credentials were read.
+- Base dependency snapshot is [day1-environment.txt](../results/reproduced/day1-environment.txt). The existing environment initially lacked Streamlit and was not a fresh requirements install. The first browser port was already occupied by another application. Workbench checks use port 38417.
+- See [implementation matrix](IMPLEMENTATION_MATRIX.md) for code-level evidence and [work log](WORK_LOG.md) for commands and results.

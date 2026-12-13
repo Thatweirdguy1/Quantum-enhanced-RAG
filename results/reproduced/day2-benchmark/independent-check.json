@@ -1,0 +1,75 @@
+{
+  "checked_queries": 300,
+  "checked_system_query_rankings": 2400,
+  "independent_metrics": {
+    "bm25": {
+      "ndcg@10": 0.6522849449944165,
+      "recall@10": 0.7756666666666666,
+      "mrr@10": 0.6183650793650793
+    },
+    "dense-cosine": {
+      "ndcg@10": 0.649751414264205,
+      "recall@10": 0.7817777777777778,
+      "mrr@10": 0.6171375661375661
+    },
+    "hybrid-rrf": {
+      "ndcg@10": 0.6890973384759415,
+      "recall@10": 0.8256111111111111,
+      "mrr@10": 0.653260582010582
+    },
+    "weighted-classical": {
+      "ndcg@10": 0.7145899137569123,
+      "recall@10": 0.8377777777777777,
+      "mrr@10": 0.6835608465608466
+    },
+    "global-zero": {
+      "ndcg@10": 0.7105223403025474,
+      "recall@10": 0.8377777777777777,
+      "mrr@10": 0.6780648148148148
+    },
+    "block-zero": {
+      "ndcg@10": 0.704236902483616,
+      "recall@10": 0.8163888888888889,
+      "mrr@10": 0.6767857142857143
+    },
+    "block-phase": {
+      "ndcg@10": 0.7223200585403123,
+      "recall@10": 0.8504444444444444,
+      "mrr@10": 0.6878267195767196
+    },
+    "cross-encoder": {
+      "ndcg@10": 0.684294788366388,
+      "recall@10": 0.7938888888888889,
+      "mrr@10": 0.6583280423280423
+    }
+  },
+  "rank_diagnostics": {
+    "global-zero": {
+      "mean_tau_b": 1.0,
+      "tau_b_undefined": 0,
+      "mean_top10_positions_changed_vs_cosine": 0,
+      "queries_with_fused_top10_position_changes": 103,
+      "mean_tied_candidates": 0
+    },
+    "block-zero": {
+      "mean_tau_b": 0.5050628306878306,
+      "tau_b_undefined": 0,
+      "mean_top10_positions_changed_vs_cosine": 8.883333333333333,
+      "queries_with_fused_top10_position_changes": 299,
+      "mean_tied_candidates": 0
+    },
+    "block-phase": {
+      "mean_tau_b": 0.49611441798941797,
+      "tau_b_undefined": 0,
+      "mean_top10_positions_changed_vs_cosine": 8.77,
+      "queries_with_fused_top10_position_changes": 300,
+      "mean_tied_candidates": 0
+    }
+  },
+  "negative_cosines_corpus": 0,
+  "negative_cosines_common_pool": 0,
+  "test_ids_with_identical_fit_text": [
+    "870",
+    "1292"
+  ]
+}

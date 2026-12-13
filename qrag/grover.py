@@ -74,7 +74,7 @@ def optimal_iterations(n_candidates: int, n_marked: int) -> int:
     if n_marked <= 0 or n_marked >= n_candidates:
         return 0
     theta = math.asin(math.sqrt(n_marked / n_candidates))
-    return max(1, int(round((math.pi / 2 - theta) / (2 * theta))))
+    return int(round((math.pi / 2 - theta) / (2 * theta)))
 
 
 def _pad_to_power_of_two(scores: np.ndarray) -> tuple[np.ndarray, int, int]:
@@ -148,47 +148,55 @@ class GroverShortlister:
     # ------------------------------------------------------------------ qiskit
     def _run_aer(self, n_qubits: int, marked: np.ndarray, iters: int) -> np.ndarray:
         """Gate-level construction, executed on the Aer statevector backend."""
-        # The numpy path is bounded by Statevector; Aer allocates its own 2**n
-        # buffer and would otherwise bypass the ceiling entirely.
-        check_qubit_budget(n_qubits)
-        from qiskit import QuantumCircuit, transpile
+        from qiskit import transpile
         from qiskit_aer import AerSimulator
 
-        qc = QuantumCircuit(n_qubits)
-        qc.h(range(n_qubits))
-        marked_bits = [format(int(m), f"0{n_qubits}b")[::-1] for m in marked]
-
-        for _ in range(iters):
-            # Oracle: a multi-controlled Z per marked basis state, conjugated by
-            # X gates so the control pattern selects that state.
-            for bits in marked_bits:
-                zeros = [i for i, b in enumerate(bits) if b == "0"]
-                if zeros:
-                    qc.x(zeros)
-                if n_qubits == 1:
-                    qc.z(0)
-                else:
-                    qc.h(n_qubits - 1)
-                    qc.mcx(list(range(n_qubits - 1)), n_qubits - 1)
-                    qc.h(n_qubits - 1)
-                if zeros:
-                    qc.x(zeros)
-            # Diffuser
-            qc.h(range(n_qubits))
-            qc.x(range(n_qubits))
-            if n_qubits == 1:
-                qc.z(0)
-            else:
-                qc.h(n_qubits - 1)
-                qc.mcx(list(range(n_qubits - 1)), n_qubits - 1)
-                qc.h(n_qubits - 1)
-            qc.x(range(n_qubits))
-            qc.h(range(n_qubits))
-
+        qc, _ = aer_grover_circuit(n_qubits, marked, iters)
         qc.save_statevector()
         sim = AerSimulator(method="statevector")
         result = sim.run(transpile(qc, sim)).result()
         return np.abs(np.asarray(result.get_statevector())) ** 2
+
+
+def aer_grover_circuit(n_qubits: int, marked: np.ndarray, iters: int):
+    """Build the same Aer circuit with separate host construction timings."""
+    check_qubit_budget(n_qubits)
+    from qiskit import QuantumCircuit
+
+    def phase(qc):
+        if n_qubits == 1:
+            qc.z(0)
+        else:
+            qc.h(n_qubits - 1)
+            qc.mcx(list(range(n_qubits - 1)), n_qubits - 1)
+            qc.h(n_qubits - 1)
+
+    start = time.perf_counter()
+    oracle = QuantumCircuit(n_qubits)
+    for value in marked:
+        zeros = [i for i in range(n_qubits) if not (int(value) >> i) & 1]
+        if zeros:
+            oracle.x(zeros)
+        phase(oracle)
+        if zeros:
+            oracle.x(zeros)
+    oracle_ms = (time.perf_counter() - start) * 1e3
+    start = time.perf_counter()
+    qc = QuantumCircuit(n_qubits)
+    qc.h(range(n_qubits))
+    prep_ms = (time.perf_counter() - start) * 1e3
+    start = time.perf_counter()
+    diffuser = QuantumCircuit(n_qubits)
+    diffuser.h(range(n_qubits))
+    diffuser.x(range(n_qubits))
+    phase(diffuser)
+    diffuser.x(range(n_qubits))
+    diffuser.h(range(n_qubits))
+    for _ in range(iters):
+        qc.compose(oracle, inplace=True)
+        qc.compose(diffuser, inplace=True)
+    return qc, {"oracle_build_ms": oracle_ms, "prepare_circuit_ms": prep_ms,
+                "diffuser_and_assembly_ms": (time.perf_counter() - start) * 1e3}
 
 
 def validate_against_aer(n_qubits: int = 4, marked=(3, 9), tol: float = 1e-9) -> dict:

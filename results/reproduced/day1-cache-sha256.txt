@@ -1,0 +1,5 @@
+7bc946e0f02dc79a25e07d8e515b4a9381e432495add88af2ce0bf358f0cee30  emb-scifact-corpus-ollama-bge-m3-bb4041e97c12ad81.npy
+0ab712d0dd43a05751ba9120914716cd58fd559a313f832e58467737cbda3ad5  emb-scifact-queries-test-ollama-bge-m3-24de301079cea26d.npy
+e40bbbccaa2e31350592a494d10cbeb55ea756ac8a7e517cc52c70d82d3ece01  emb-scifact-queries-test-ollama-bge-m3-d7c9f981623d520f.npy
+8ed3165b5bf672529b616efe3989db9567717517a0358bc511c5769de8aaf250  emb-scifact-queries-train-ollama-bge-m3-1af0093a92b12fc2.npy
+4a5adbb872783ce4f7b6b40a99a5501863b51cdf949830d92dd4a9be05d855c5  phase_kernel.npz

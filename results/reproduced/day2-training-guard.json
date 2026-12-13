@@ -1,0 +1,8 @@
+{
+  "checkpoint_sha256": "2677f754eb4f1278deaf9d5bcc3ef05c2cb48c8eaff6bb75be5ce67a7b5f8780",
+  "identical_checkpoint": true,
+  "blocked_open_patterns": [
+    "test.tsv",
+    "*queries-test-*"
+  ]
+}

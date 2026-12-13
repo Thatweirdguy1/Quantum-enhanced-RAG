@@ -313,18 +313,22 @@ def rerank_qaoa(qubo: QUBO, layers: int = 2, optimiser_iters: int = 120,
 
 
 def _qaoa_probs_aer(qubo: QUBO, scaled: np.ndarray, gammas, betas) -> np.ndarray:
-    """Gate-level QAOA on Aer, used to validate the numpy fast path.
-
-    The diagonal cost operator is decomposed into RZ (linear terms) and RZZ
-    (quadratic terms), which is the standard Ising translation of a QUBO.
-    """
-    # Aer allocates its own 2**n statevector outside our simulator's ceiling.
-    check_qubit_budget(qubo.n, exact=True)
-    from qiskit import QuantumCircuit, transpile
+    """Gate-level QAOA on Aer, used to validate the NumPy fast path."""
+    from qiskit import transpile
     from qiskit_aer import AerSimulator
 
+    qc = aer_qaoa_circuit(qubo, float(np.max(np.abs(qubo.energies()))) or 1.0, gammas, betas)
+    qc.save_statevector()
+    sim = AerSimulator(method="statevector")
+    result = sim.run(transpile(qc, sim)).result()
+    return np.abs(np.asarray(result.get_statevector())) ** 2
+
+
+def aer_qaoa_circuit(qubo: QUBO, scale: float, gammas, betas):
+    """Build the gate-level circuit shared by statevector and shot execution."""
+    from qiskit import QuantumCircuit
     n = qubo.n
-    scale = float(np.max(np.abs(qubo.energies()))) or 1.0
+    check_qubit_budget(n, exact=True)
     # x = (1 - z)/2 substitution to move from binary to Ising variables.
     h = qubo.linear() / scale
     w = qubo.quadratic() / scale
@@ -342,11 +346,7 @@ def _qaoa_probs_aer(qubo: QUBO, scaled: np.ndarray, gammas, betas) -> np.ndarray
                 if abs(j_z[i, j]) > 1e-12:
                     qc.rzz(2.0 * gamma * j_z[i, j], i, j)
         qc.rx(2.0 * beta, range(n))
-    qc.save_statevector()
-
-    sim = AerSimulator(method="statevector")
-    result = sim.run(transpile(qc, sim)).result()
-    return np.abs(np.asarray(result.get_statevector())) ** 2
+    return qc
 
 
 # -------------------------------------------------------------------- analysis

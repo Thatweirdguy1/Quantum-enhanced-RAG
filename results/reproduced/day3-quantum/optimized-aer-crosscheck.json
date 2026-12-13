@@ -1,0 +1,188 @@
+{
+  "queries": 30,
+  "max_probability_delta": 1.3655526362454928e-16,
+  "expected_optimum_shots": 61.33437404126076,
+  "observed_optimum_shots": 64,
+  "per_query": [
+    {
+      "query_id": "636",
+      "max_probability_delta": 6.451002926288751e-18,
+      "ideal_optimum_probability": 0.0004848526747461045,
+      "expected_optimum_shots": 1.985956555760044
+    },
+    {
+      "query_id": "327",
+      "max_probability_delta": 9.324138683375338e-18,
+      "ideal_optimum_probability": 0.0005751627187982784,
+      "expected_optimum_shots": 2.3558664961977485
+    },
+    {
+      "query_id": "51",
+      "max_probability_delta": 2.2768245622195593e-17,
+      "ideal_optimum_probability": 0.0005008135061244429,
+      "expected_optimum_shots": 2.0513321210857183
+    },
+    {
+      "query_id": "439",
+      "max_probability_delta": 1.1275702593849246e-17,
+      "ideal_optimum_probability": 0.0004431682771323246,
+      "expected_optimum_shots": 1.8152172631340016
+    },
+    {
+      "query_id": "1110",
+      "max_probability_delta": 1.0083080204115191e-17,
+      "ideal_optimum_probability": 0.0005058072184387545,
+      "expected_optimum_shots": 2.0717863667251386
+    },
+    {
+      "query_id": "549",
+      "max_probability_delta": 1.452830911130576e-17,
+      "ideal_optimum_probability": 0.0006109106759089534,
+      "expected_optimum_shots": 2.502290128523073
+    },
+    {
+      "query_id": "723",
+      "max_probability_delta": 5.968532959532702e-17,
+      "ideal_optimum_probability": 0.00045119815112665875,
+      "expected_optimum_shots": 1.8481076270147943
+    },
+    {
+      "query_id": "1370",
+      "max_probability_delta": 1.0061396160665481e-16,
+      "ideal_optimum_probability": 0.0005114962718699496,
+      "expected_optimum_shots": 2.0950887295793135
+    },
+    {
+      "query_id": "1086",
+      "max_probability_delta": 8.348356728138384e-18,
+      "ideal_optimum_probability": 0.0005197172354730749,
+      "expected_optimum_shots": 2.128761796497715
+    },
+    {
+      "query_id": "354",
+      "max_probability_delta": 1.0191500421363742e-17,
+      "ideal_optimum_probability": 0.0005340527906260216,
+      "expected_optimum_shots": 2.1874802304041845
+    },
+    {
+      "query_id": "431",
+      "max_probability_delta": 6.071532165918825e-18,
+      "ideal_optimum_probability": 0.00044481193670550036,
+      "expected_optimum_shots": 1.8219496927457295
+    },
+    {
+      "query_id": "146",
+      "max_probability_delta": 1.680513367352532e-17,
+      "ideal_optimum_probability": 0.0005190994530643046,
+      "expected_optimum_shots": 2.1262313597513915
+    },
+    {
+      "query_id": "975",
+      "max_probability_delta": 1.4365678785432934e-17,
+      "ideal_optimum_probability": 0.0005036513582593427,
+      "expected_optimum_shots": 2.0629559634302677
+    },
+    {
+      "query_id": "1204",
+      "max_probability_delta": 9.107298248878237e-18,
+      "ideal_optimum_probability": 0.0004958172612616482,
+      "expected_optimum_shots": 2.030867502127711
+    },
+    {
+      "query_id": "1146",
+      "max_probability_delta": 1.3118846287074604e-17,
+      "ideal_optimum_probability": 0.0005600955663485565,
+      "expected_optimum_shots": 2.2941514397636875
+    },
+    {
+      "query_id": "1049",
+      "max_probability_delta": 1.3655526362454928e-16,
+      "ideal_optimum_probability": 0.00047791088130311047,
+      "expected_optimum_shots": 1.9575229698175405
+    },
+    {
+      "query_id": "743",
+      "max_probability_delta": 1.8323016715005025e-17,
+      "ideal_optimum_probability": 0.0005576148601321123,
+      "expected_optimum_shots": 2.283990467101132
+    },
+    {
+      "query_id": "49",
+      "max_probability_delta": 7.26415455565288e-18,
+      "ideal_optimum_probability": 0.0004911392896202735,
+      "expected_optimum_shots": 2.0117065302846404
+    },
+    {
+      "query_id": "1150",
+      "max_probability_delta": 7.37257477290143e-18,
+      "ideal_optimum_probability": 0.0005454677293128168,
+      "expected_optimum_shots": 2.234235819265298
+    },
+    {
+      "query_id": "437",
+      "max_probability_delta": 1.6317242695906842e-17,
+      "ideal_optimum_probability": 0.0004534106414913665,
+      "expected_optimum_shots": 1.8571699875486372
+    },
+    {
+      "query_id": "216",
+      "max_probability_delta": 1.3986208025063007e-17,
+      "ideal_optimum_probability": 0.0005100731565889222,
+      "expected_optimum_shots": 2.089259649388225
+    },
+    {
+      "query_id": "399",
+      "max_probability_delta": 1.474514954580286e-17,
+      "ideal_optimum_probability": 0.0005230744984888278,
+      "expected_optimum_shots": 2.1425131458102387
+    },
+    {
+      "query_id": "324",
+      "max_probability_delta": 9.86623976961809e-18,
+      "ideal_optimum_probability": 0.00044849862125679994,
+      "expected_optimum_shots": 1.8370503526678525
+    },
+    {
+      "query_id": "830",
+      "max_probability_delta": 4.228388472693467e-18,
+      "ideal_optimum_probability": 0.0004715700436621489,
+      "expected_optimum_shots": 1.931550898840162
+    },
+    {
+      "query_id": "577",
+      "max_probability_delta": 8.348356728138384e-18,
+      "ideal_optimum_probability": 0.00045819155892569483,
+      "expected_optimum_shots": 1.876752625359646
+    },
+    {
+      "query_id": "684",
+      "max_probability_delta": 6.179952383167375e-18,
+      "ideal_optimum_probability": 0.00045343480393275393,
+      "expected_optimum_shots": 1.85726895690856
+    },
+    {
+      "query_id": "501",
+      "max_probability_delta": 8.239936510889834e-18,
+      "ideal_optimum_probability": 0.00043142744549010223,
+      "expected_optimum_shots": 1.7671268167274587
+    },
+    {
+      "query_id": "859",
+      "max_probability_delta": 7.643625316022806e-18,
+      "ideal_optimum_probability": 0.0004725751509717901,
+      "expected_optimum_shots": 1.9356678183804523
+    },
+    {
+      "query_id": "385",
+      "max_probability_delta": 1.7293024651143796e-17,
+      "ideal_optimum_probability": 0.0004673740419044085,
+      "expected_optimum_shots": 1.9143640756404572
+    },
+    {
+      "query_id": "1200",
+      "max_probability_delta": 1.6479873021779667e-17,
+      "ideal_optimum_probability": 0.0005517945934521345,
+      "expected_optimum_shots": 2.260150654779943
+    }
+  ]
+}

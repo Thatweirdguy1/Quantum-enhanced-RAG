@@ -268,3 +268,21 @@ Written down next to the numbers so that making one becomes a deliberate act rat
 8. **One corpus, one attack budget.** No generalisation beyond SciFact is supported by these runs.
 
 **There is no significant retrieval improvement to claim.** No system in the grid beats the classical baseline on nDCG@10 with a CI excluding zero.
+
+## Major-project recovery evidence · 14 December 2026 IST
+
+- VERIFIED: 81 current tests passed. The local defensive audit passed 16 checks with eight not applicable. Both retrieval modes produced results in the browser.
+- REPRODUCED smoke execution: 40 SciFact queries, three configurations, 120 per-query rows. This uses the recovered checkpoint and is scoped to an operational check.
+- VERIFIED local generation smoke: Qwen 3 4B Instruct produced the expected synthetic answer with a source citation. Labeled generation effectiveness remains UNVERIFIED.
+- The results above this section are historical or generated from historical artifacts. See the [reconciliation](docs/HISTORICAL_RECONCILIATION.md) and [new artifacts](docs/EXPERIMENT_REGISTRY.md).
+
+## Day 2 · Matched evaluation
+
+- REPRODUCED the frozen-validation checkpoint under a guard against opening test qrels or cached test embeddings. The checkpoint bytes matched.
+- VERIFIED eight retrieval configurations over 300 official SciFact test queries. The trained block arm recorded nDCG@10 0.7223 against 0.7146 for matched weighted BM25 + cosine. The adjusted comparison was inconclusive.
+- VERIFIED that excluding two official test claims duplicated verbatim in the fit data leaves the direction and inferential conclusion unchanged. See [Day 2 results](docs/DAY2_RESULTS.md).
+
+## Day 3 · Quantum validation and administrator demonstration
+
+- REPRODUCED five Grover edge/reference cases and 30 SciFact shortlists against Aer. Mean marked-state probability was 97.20% after one phase-oracle application on the fixed 64-candidate shortlists. Classical scoring and simulator stages were timed separately.
+- VERIFIED 30 matched QUBOs and 122,880 Aer shots. Feasible fraction 36.66%. Ideal probability-mode quality 0.9998, sampled feasible-mode quality 0.6154. Exploratory lowest-cost feasible shot quality 0.9969. See [Day 3 results](docs/DAY3_RESULTS.md).

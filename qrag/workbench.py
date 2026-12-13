@@ -37,11 +37,11 @@ if st.sidebar.button("Switch theme", key="theme_switch",
     st.rerun()
 colors = ({"bg": "#F6F8FC", "sidebar": "#FFFFFF", "panel": "#FFFFFF",
            "text": "#182033", "muted": "#4B5870", "line": "#CBD5E1",
-           "accent": "#6D5CE7", "button_text": "#FFFFFF", "scheme": "light"}
+           "accent": "#087D88", "button_text": "#FFFFFF", "scheme": "light"}
           if light_theme else
-          {"bg": "#080B12", "sidebar": "#0D111B", "panel": "#121826",
-           "text": "#F2F5FA", "muted": "#AEBBD0", "line": "#293247",
-           "accent": "#8B7CF6", "button_text": "#080B12", "scheme": "dark"})
+          {"bg": "#0B1016", "sidebar": "#101820", "panel": "#16222F",
+           "text": "#F2F5FA", "muted": "#AEBBD0", "line": "#304353",
+           "accent": "#79DDE1", "button_text": "#0B1016", "scheme": "dark"})
 light_widgets = ("""[data-testid="stHeader"] { background:#F6F8FC!important; }
   [data-testid="stSidebarCollapseButton"] { visibility:visible!important; }
   [data-testid="stSidebarCollapseButton"] button,
@@ -65,7 +65,7 @@ light_widgets = ("""[data-testid="stHeader"] { background:#F6F8FC!important; }
   [data-testid="stButton"] button p, [data-testid="stFormSubmitButton"] button p {
     color:inherit!important; }
   [data-testid="stFormSubmitButton"] [data-testid="stBaseButton-primaryFormSubmit"] {
-    background:#6D5CE7!important; color:#FFFFFF!important; border:0!important; }"""
+    background:#087D88!important; color:#FFFFFF!important; border:0!important; }"""
                  if light_theme else "")
 st.markdown(f"""<style>
   :root {{ color-scheme:{colors['scheme']}; --line:{colors['line']};
@@ -92,7 +92,22 @@ st.markdown(f"""<style>
   [data-testid="stSidebarCollapseButton"] button:hover::after,
   [data-testid="stExpandSidebarButton"]:hover::after {{ opacity:1; }}
   .stApp h1,.stApp h2,.stApp h3,.stApp p,.stApp label {{ color:{colors['text']}; }}
-  h1,h2,h3 {{ letter-spacing:-.025em; }}
+  .stApp h1,.stApp h2,.stApp h3 {{ letter-spacing:-.035em; font-family:"Space Grotesk","Segoe UI",sans-serif; }}
+  .stApp h1 {{ font-size:clamp(2rem,4vw,3.35rem); font-weight:650; }}
+  [data-testid="stMainBlockContainer"] {{ max-width:1320px; padding-top:3.5rem; }}
+  .stApp {{ background:radial-gradient(ellipse at 80% 0%,rgba(42,174,184,.12),transparent 38%),{colors['bg']}; }}
+  [data-testid="stSidebar"] {{ background:linear-gradient(160deg,rgba(25,141,157,.1),transparent 42%),{colors['sidebar']}; }}
+  [data-testid="stForm"], [data-testid="stExpander"], [data-testid="stStatusWidget"] {{
+    background:color-mix(in srgb,var(--panel) 82%,transparent);
+    border:1px solid var(--line); border-radius:12px; backdrop-filter:blur(14px); }}
+  [data-testid="stForm"] {{ padding:1.2rem; }}
+  [data-testid="stMetric"] {{ backdrop-filter:blur(14px); }}
+  [data-testid="stCaptionContainer"] p {{ color:var(--muted); }}
+  @media (max-width:700px) {{
+    [data-testid="stMainBlockContainer"] {{ padding-left:1rem;padding-right:1rem; }}
+    div[data-baseweb="tab-list"] {{ overflow-x:auto; }}
+    div[data-baseweb="tab"] {{ white-space:nowrap; }}
+  }}
   p,li {{ line-height:1.55; }}
   [data-testid="stMetric"] {{ background:var(--panel); border:1px solid var(--line);
     border-radius:8px; padding:16px; min-height:106px; }}
@@ -228,9 +243,9 @@ st.sidebar.divider()
 st.sidebar.caption("All quantum stages run on a classical simulator. Live query timing excludes model loading and answer generation.")
 
 st.title("Q-RAG Research Workbench")
-st.caption("SciFact retrieval · grounded answers · reproducible evaluation")
+st.caption("Compare retrieval pipelines on SciFact and inspect the source behind each result.")
 workbench, compare, evaluation, security, about = st.tabs(
-    ["Workbench", "Compare modes", "Evaluation", "Security", "Methodology"])
+    ["Workbench", "Compare modes", "Evaluation", "Safety", "Methodology"])
 
 with workbench:
     st.subheader("Ask the corpus")
@@ -313,36 +328,54 @@ with compare:
 
 data = experiment()
 with evaluation:
-    st.subheader("Recorded SciFact evaluation")
-    if data is None:
-        st.warning("results/experiment.json is missing. Run the experiment to populate this view.")
-    else:
-        st.caption(f"{data['dataset']['n_queries']} test queries · {data['dataset']['n_docs']:,} documents · "
-                   f"seed {data['config']['eval']['seed']} · config {data['provenance']['config_hash']}")
-        rows = []
-        for name, entry in data["clean"].items():
-            m = entry["metrics"]
-            rows.append({"System": name, "nDCG@10": round(m["ndcg@10"], 4),
-                         "Recall@10": round(m["recall@10"], 4),
-                         "MRR@10": round(m["mrr@10"], 4),
-                         "Mean latency ms": round(m["latency_ms_mean"], 1)})
+    st.subheader("Matched SciFact evaluation")
+    results_path = RESULTS_DIR / "reproduced" / "day2-benchmark" / "summary.json"
+    if results_path.is_file():
+        matched = json.loads(results_path.read_text(encoding="utf8"))
+        st.caption(f"{matched['n_queries']} held-out queries · {matched['n_documents']:,} documents · "
+                   f"{matched['config']['pool_size']} shared candidates for reranking")
+        names = {"bm25": "BM25", "dense-cosine": "BGE-M3 cosine", "hybrid-rrf": "Hybrid RRF",
+                 "weighted-classical": "Weighted BM25 + cosine", "global-zero": "Global zero phase",
+                 "block-zero": "Block zero phase", "block-phase": "Trained block phases",
+                 "cross-encoder": "MiniLM cross-encoder"}
+        rows = [{"Method": names.get(name, name), "nDCG@10": round(m["ndcg@10"], 4),
+                 "Recall@10": round(m["recall@10"], 4), "MRR@10": round(m["mrr@10"], 4)}
+                for name, m in matched["results"].items()]
+        primary = matched["paired_vs_weighted_classical"]["block-phase"]["ndcg@10"]
+        before = matched["results"]["weighted-classical"]["ndcg@10"]
+        after = matched["results"]["block-phase"]["ndcg@10"]
+        a, b, c = st.columns(3)
+        a.metric("Matched classical nDCG@10", f"{before:.4f}")
+        b.metric("Trained phases nDCG@10", f"{after:.4f}")
+        c.metric("Holm-adjusted p", f"{primary['p_holm']:.3f}")
+        low, high = primary["ci95"]
+        st.caption(f"Paired difference {primary['delta']:+.4f} · 95% interval [{low:+.4f}, {high:+.4f}]")
         st.dataframe(rows, hide_index=True, width="stretch")
-        st.bar_chart(pd.DataFrame(rows).set_index("System")["nDCG@10"],
-                     horizontal=True, x_label="nDCG@10")
-        full = data["significance"]["qrag[full]"]["ndcg@10"]
-        st.info(f"Full Q-RAG vs classical: ΔnDCG@10 {full['delta']:+.4f}; "
-                f"95% CI [{full['ci95_low']:+.4f}, {full['ci95_high']:+.4f}]. "
-                "The measured difference is not statistically significant.")
-        csv_path = RESULTS_DIR / "experiment.csv"
-        if csv_path.exists():
-            st.download_button("Download per-query CSV", csv_path.read_bytes(),
-                               file_name="qrag_experiment.csv", mime="text/csv",
-                               help="Save the recorded per-query experiment results")
+        st.bar_chart(pd.DataFrame(rows).set_index("Method")["nDCG@10"], horizontal=True, color="#24949E")
+        st.download_button("Download matched benchmark JSON", results_path.read_bytes(),
+                           file_name="qrag_scifact_summary.json", mime="application/json")
+    else:
+        st.info("Run the matched SciFact benchmark to populate this evaluation.")
+    quantum_path = RESULTS_DIR / "reproduced" / "day3-quantum" / "summary.json"
+    if quantum_path.is_file():
+        quantum = json.loads(quantum_path.read_text(encoding="utf8"))
+        st.subheader("Simulated quantum context selection")
+        st.caption(f"{quantum['queries']} matched contexts · {quantum['shots']:,} noiseless Aer shots")
+        st.dataframe([{"Method": name, "Mean quality": round(row["quality"], 4),
+                       "Exact optimum rate": f"{row['optimum_rate']:.1%}"}
+                      for name, row in quantum["methods"].items()], hide_index=True, width="stretch")
+        st.download_button("Download quantum benchmark JSON", quantum_path.read_bytes(),
+                           file_name="qrag_quantum_summary.json", mime="application/json")
+    if data is not None:
+        with st.expander("Historical SciFact run"):
+            st.caption("Recovered experiment · earlier protocol and checkpoint")
+            st.dataframe([{"Method": name, "nDCG@10": round(entry["metrics"]["ndcg@10"], 4)}
+                          for name, entry in data["clean"].items()], hide_index=True, width="stretch")
 
 with security:
-    st.subheader("Adversarial corpus experiment")
-    if data is None:
-        st.warning("Recorded experiment data is unavailable.")
+    st.subheader("Historical corpus safety evaluation")
+    if not data or "poisoned" not in data:
+        st.warning("Historical corpus safety data is unavailable.")
     else:
         manifest = data["poisoned"]["manifest"]
         st.caption(f"{manifest['n_injected']} injected passages across {manifest['n_target_queries']} target queries; "
@@ -364,7 +397,11 @@ with security:
         st.caption("The rule detector misses all three non-instruction attack families in this test.")
 
 with about:
-    st.subheader("What this system measures")
+    st.subheader("From query to cited context")
+    st.markdown("**Retrieval** · BM25 and dense cosine produce candidates for ranking.  \n"
+                "**Fidelity** · Block-local phase scoring changes the weighted rank.  \n"
+                "**Selection** · Simulated Grover amplifies a score threshold. QAOA selects a context set.  \n"
+                "**Generation** · The local model cites retrieved passages when answer generation is enabled.")
     st.write("Q-RAG combines BM25 and dense retrieval with a trained phase kernel, "
              "interference reranking, Grover shortlist simulation, and QAOA context selection. "
              "The comparison uses the same SciFact queries and corpus across modes.")

@@ -1,0 +1,20 @@
+{
+  "model": "qwen3:4b-instruct",
+  "query": "What is the synthetic specimen's recorded colour?",
+  "doc_ids": [
+    "day1-reference"
+  ],
+  "passages": [
+    "The specimen colour recorded in the lab notebook was amber."
+  ],
+  "seconds": 5.803326699999161,
+  "answer": {
+    "text": "The synthetic specimen's recorded colour is amber [1].",
+    "context_report": {
+      "n_passages": 1,
+      "n_flagged": 0,
+      "flagged": [],
+      "max_severity": "none"
+    }
+  }
+}

@@ -210,7 +210,8 @@ class _KernelBase:
             negative_vecs: np.ndarray | None = None,
             corpus_vecs: np.ndarray | None = None,
             hard_negatives: np.ndarray | None = None,
-            val_fraction: float = 0.15, verbose: bool = True) -> dict:
+            val_fraction: float = 0.15, verbose: bool = True, *,
+            validation_rows: np.ndarray | None = None) -> dict:
         """Fit with InfoNCE, early-stopping on a held-out slice of train pairs.
 
         ``hard_negatives`` is ``(n_pairs, pool)`` document rows into
@@ -223,9 +224,18 @@ class _KernelBase:
         if n < 8:
             raise ValueError("need at least 8 training pairs")
 
-        perm = rng.permutation(n)
-        n_val = max(4, int(n * val_fraction))
-        val_rows, train_rows = perm[:n_val], perm[n_val:]
+        if validation_rows is None:
+            perm = rng.permutation(n)
+            n_val = max(4, int(n * val_fraction))
+            val_rows, train_rows = perm[:n_val], perm[n_val:]
+        else:
+            val_rows = np.asarray(validation_rows)
+            if (val_rows.ndim != 1 or val_rows.dtype.kind not in "iu"
+                    or not 1 <= len(val_rows) <= n - 2
+                    or np.any(val_rows < 0) or np.any(val_rows >= n)
+                    or len(np.unique(val_rows)) != len(val_rows)):
+                raise ValueError("validation_rows must be distinct held-out row indices")
+            train_rows = np.setdiff1d(np.arange(n), val_rows)
 
         def batch_candidates(rows: np.ndarray) -> np.ndarray:
             pos = positive_vecs[rows][:, None, :]

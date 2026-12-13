@@ -1,0 +1,127 @@
+{
+  "queries": 30,
+  "shots": 122880,
+  "methods": {
+    "topk-sort": {
+      "quality": 0.9484530347436713,
+      "minimum_quality": 0.7183060006203722,
+      "optimum_rate": 0.26666666666666666,
+      "objective": 0.7818654258999163,
+      "recall": 0.75,
+      "redundancy": 0.584739407464204,
+      "median_ms": 0.0678999931551516
+    },
+    "greedy-mmr": {
+      "quality": 0.9851894354151024,
+      "minimum_quality": 0.8748760257606929,
+      "optimum_rate": 0.36666666666666664,
+      "objective": 0.7136049828946,
+      "recall": 0.75,
+      "redundancy": 0.5690627831693487,
+      "median_ms": 0.09529999806545675
+    },
+    "exact-bruteforce": {
+      "quality": 0.999999999999999,
+      "minimum_quality": 0.9999999999999849,
+      "optimum_rate": 1,
+      "objective": 0.6840299768642701,
+      "recall": 0.75,
+      "redundancy": 0.5542851248894047,
+      "median_ms": 17.712949993438087
+    },
+    "qaoa-p2": {
+      "quality": 0.9998047354735997,
+      "minimum_quality": 0.996509378177718,
+      "optimum_rate": 0.9333333333333333,
+      "objective": 0.6844055999545515,
+      "recall": 0.7166666666666667,
+      "redundancy": 0.5534451938347439,
+      "median_ms": 1013.8337000098545
+    },
+    "QAOA / Aer sampled feasible mode": {
+      "quality": 0.6154264824142487,
+      "minimum_quality": 0.21923722166252535,
+      "optimum_rate": 0.0,
+      "objective": 1.5543141309984372,
+      "recall": 0.4166666666666667,
+      "redundancy": 0.5664053646884525
+    }
+  },
+  "feasible_shots": 45047,
+  "optimum_shots": 64,
+  "feasible_fraction": 0.36659342447916665,
+  "optimum_unconditional": 0.0005208333333333333,
+  "optimum_conditional": 0.001420738339956046,
+  "shots_per_feasible": 2.727817612715608,
+  "shots_per_optimum": 1920.0,
+  "exact_ideal_feasible_mass": 0.3680285398819586,
+  "qaoa_median": {
+    "compile_ms": 128.59829999797512,
+    "aer_ms": 29.082699998980388,
+    "postselect_ms": 0.819500011857599,
+    "depth": 38.0,
+    "width": 12.0,
+    "evaluations": 360.0,
+    "restarts": 3.0
+  },
+  "exploratory_lowest_cost_feasible_shot": {
+    "queries_with_feasible_draw": 30,
+    "quality": 0.9969386113753751,
+    "optimum_rate": 0.8666666666666667
+  },
+  "grover": {
+    "marked": 13,
+    "oracle_calls_per_attempt": 1,
+    "aer_success_probability": 0.9719848632812514,
+    "expected_calls_with_verification_and_retries": 2.057645211930923,
+    "classical_random_probe_expectation": 4.642857142857143
+  },
+  "grover_aer_timings_ms_median": {
+    "score_ms": 34.1342000028817,
+    "threshold_ms": 0.2062499988824129,
+    "direct_argmax_ms": 0.008850009180605412,
+    "oracle_build_ms": 1.4216999989002943,
+    "prepare_circuit_ms": 0.061049984651617706,
+    "diffuser_and_assembly_ms": 0.49839999701362103,
+    "transpile_ms": 92.57330000400543,
+    "aer_execute_ms": 2.331149997189641,
+    "probability_readout_ms": 0.07955000910442322,
+    "numpy_prepare_ms": 0.05319999763742089,
+    "numpy_iterations_ms": 0.059250000049360096,
+    "sample_ms": 0.09705001139082015,
+    "verify_ms": 0.014599994756281376
+  },
+  "grover_measured_path_ms_median": 133.96699998702388,
+  "grover_max_aer_error": 2.9976021664879227e-15,
+  "qaoa_max_aer_error": 1.3374717999781183e-15,
+  "unknown_count": [
+    {
+      "marked": 0,
+      "repetitions": 1000,
+      "attempt_cap": 32,
+      "successes": 0,
+      "mean_calls_including_verification": 118.884
+    },
+    {
+      "marked": 1,
+      "repetitions": 1000,
+      "attempt_cap": 32,
+      "successes": 1000,
+      "mean_calls_including_verification": 12.268
+    },
+    {
+      "marked": 4,
+      "repetitions": 1000,
+      "attempt_cap": 32,
+      "successes": 1000,
+      "mean_calls_including_verification": 5.885
+    },
+    {
+      "marked": 13,
+      "repetitions": 1000,
+      "attempt_cap": 32,
+      "successes": 1000,
+      "mean_calls_including_verification": 3.122
+    }
+  ]
+}
