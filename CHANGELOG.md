@@ -10,3 +10,8 @@
 
 - Fixed the trainer to use frozen official training and validation IDs, saved a fresh checkpoint, and verified it under an input guard.
 - Ran eight configurations over 300 held-out SciFact queries, including a pinned local MiniLM reranker. Added paired inference, duplicate-text sensitivity and a measured results figure.
+
+## Day 4
+
+- Added structured local claim verification, gold sentence citation scoring, abstention checks and fixed benign marker ablations.
+- Published the matched metrics, rationale review, updated GitHub overview, and screenshots from three live workbench views.

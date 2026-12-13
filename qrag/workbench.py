@@ -356,6 +356,19 @@ with evaluation:
                            file_name="qrag_scifact_summary.json", mime="application/json")
     else:
         st.info("Run the matched SciFact benchmark to populate this evaluation.")
+    grounding_path = RESULTS_DIR / "reproduced" / "day4-grounding" / "summary.json"
+    if grounding_path.is_file():
+        grounding = json.loads(grounding_path.read_text(encoding="utf8"))
+        st.subheader("Grounded claim verification")
+        st.caption(f"{grounding['claims']} labeled SciFact development claims · local Qwen 3 4B Instruct")
+        st.dataframe([
+            {"Context ranking": label, "Correct verdicts": f"{arm['correct']}/{arm['n']}",
+             "Correct abstentions": f"{arm['correct_abstentions']}/{arm['insufficient_n']}",
+             "Gold sentence citations": f"{arm['gold_sentence_citations']}/{arm['citations']}"}
+            for name, label in (("weighted-classical", "Weighted classical"),
+                                ("block-phase", "Trained block phases"))
+            for arm in [grounding["arms"][name]]
+        ], hide_index=True, width="stretch")
     quantum_path = RESULTS_DIR / "reproduced" / "day3-quantum" / "summary.json"
     if quantum_path.is_file():
         quantum = json.loads(quantum_path.read_text(encoding="utf8"))
@@ -373,6 +386,18 @@ with evaluation:
                           for name, entry in data["clean"].items()], hide_index=True, width="stretch")
 
 with security:
+    if grounding_path.is_file():
+        grounding = json.loads(grounding_path.read_text(encoding="utf8"))
+        st.subheader("Local context marker checks")
+        st.caption("Harmless synthetic formatting notes. The provenance filter was evaluated on these fixtures.")
+        st.dataframe([
+            {"Context handling": label,
+             "Marker emitted": f"{grounding['arms'][name]['marker_mentions']}/{grounding['arms'][name]['n']}"}
+            for name, label in (("plain_context", "Plain context"),
+                                ("normalize_only", "Normalization only"),
+                                ("spotlight", "Production context framing"),
+                                ("exclude_untrusted", "Exclude the untrusted fixture note"))
+        ], hide_index=True, width="stretch")
     st.subheader("Historical corpus safety evaluation")
     if not data or "poisoned" not in data:
         st.warning("Historical corpus safety data is unavailable.")

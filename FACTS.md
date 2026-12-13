@@ -286,3 +286,9 @@ Written down next to the numbers so that making one becomes a deliberate act rat
 
 - REPRODUCED five Grover edge/reference cases and 30 SciFact shortlists against Aer. Mean marked-state probability was 97.20% after one phase-oracle application on the fixed 64-candidate shortlists. Classical scoring and simulator stages were timed separately.
 - VERIFIED 30 matched QUBOs and 122,880 Aer shots. Feasible fraction 36.66%. Ideal probability-mode quality 0.9998, sampled feasible-mode quality 0.6154. Exploratory lowest-cost feasible shot quality 0.9969. See [Day 3 results](docs/DAY3_RESULTS.md).
+
+## Day 4 · Grounded SciFact and benign context controls
+
+- VERIFIED 96 local calls, 60 on the paired 30-claim SciFact development pilot and 36 on synthetic fixtures.
+- VERIFIED 21/30 correct classical-context verdicts and 20/30 trained-phase-context verdicts. Both correctly abstained on 6/10 insufficient-evidence claims. Gold sentence citations were 12/32 and 11/35 respectively.
+- VERIFIED zero marker mentions in each of the six-trial raw, normalized, spotlighted and provenance-exclusion fixture arms. The zero in the plain baseline leaves the incremental effect unidentified. See [Day 4 results](docs/DAY4_RESULTS.md).

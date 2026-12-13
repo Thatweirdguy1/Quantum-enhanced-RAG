@@ -5,7 +5,7 @@
 | 14 Dec | Recovery, protocol, baseline evidence and smoke checks | Complete for the initial session. Benchmarked 40 queries, verified both retrieval modes and ran a local generation smoke. |
 | 15 Dec | Confirmatory train and validation path, baselines, matched SciFact matrix | Completed early at the user's direction. See [Day 2 results](DAY2_RESULTS.md). |
 | 16 Dec | Grover/Aer and exact/MMR/QAOA evaluation | Completed early at the user's direction. See [Day 3 results](DAY3_RESULTS.md). |
-| 17 Dec | Generation, benign defense fixtures and complete evidence | Pending. Local 4B generation is viable for pilot timing. |
+| 17 Dec | Generation, benign defense fixtures and complete evidence | Completed early at the user's direction. See [Day 4 results](DAY4_RESULTS.md). |
 | 18 Dec | IEEE PDF and source, university report, slides, viva, verification and package | Pending. Scientific results and documentation are critical path. |
 | 19 Dec | Contingency and submission | Reserved. |
 

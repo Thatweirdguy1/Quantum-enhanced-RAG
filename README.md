@@ -12,9 +12,13 @@ A local research workbench for testing quantum-inspired retrieval and simulated 
 | [Grover validation](docs/DAY3_RESULTS.md#grover) | NumPy and Aer probabilities agreed within 3.0 × 10⁻¹⁵. On already scored shortlists, one phase-oracle call gave 97.20% marked-state probability. Oracle counts and measured wall time are reported separately. |
 | [QAOA selection](docs/DAY3_RESULTS.md#qaoa) | 30 matched contexts and 122,880 noiseless Aer shots. 36.66% of shots were feasible. Exact enumeration attained mean quality 1.0000, MMR 0.9852, and the ideal probability-mode QAOA decoder 0.9998. Finite-shot outcomes depend on the readout rule. |
 
+| [Grounded SciFact verification](docs/DAY4_RESULTS.md) | 30 paired claims. Weighted classical ranked contexts produced 21 correct verdicts and trained block phases produced 20. Both abstained correctly on 6/10 insufficient-evidence claims. |
+
 The workbench runs all quantum stages on classical simulators. These experiments do not establish a hardware speedup or a retrieval advantage.
 
 ![Evaluation tab displaying matched nDCG results, the paired interval and the simulator selection study](docs/assets/evaluation.png)
+
+![Safety tab showing observed marker mentions for the local benign context controls](docs/assets/context-safety.png)
 
 ## Run the workbench
 
@@ -43,7 +47,7 @@ The first fit embeds the corpus and official training queries locally. Subsequen
 - [Frozen research protocol](docs/RESEARCH_PROTOCOL.md), [reproduction commands](docs/REPRODUCIBILITY.md), and [experiment registry](docs/EXPERIMENT_REGISTRY.md).
 - [Historical reconciliation](docs/HISTORICAL_RECONCILIATION.md), [evidence register](FACTS.md), and [changelog](CHANGELOG.md).
 - SciFact retrieval uses [BEIR](https://github.com/beir-cellar/beir); verification labels come from the upstream [SciFact release](https://github.com/allenai/scifact). Use the original datasets with their applicable terms. Local data, credentials, cached embeddings and model weights are excluded from version control.
-- The two screenshots above come from the local Streamlit application using a public example. Editable [Figma mockups](https://www.figma.com/design/sl3KZE40UlZvjizUNQk3vB) and [Stitch concepts](https://stitch.withgoogle.com/projects/4632660433620017478) cover the administrator views.
+- The three screenshots above come from the local Streamlit application using a public example. Editable [Figma mockups](https://www.figma.com/design/sl3KZE40UlZvjizUNQk3vB) and [Stitch concepts](https://stitch.withgoogle.com/projects/4632660433620017478) cover the administrator views.
 
 ## Project layout
 

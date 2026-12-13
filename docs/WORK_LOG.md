@@ -24,3 +24,7 @@ See [Day 2 results](DAY2_RESULTS.md), [reproduction commands](REPRODUCIBILITY.md
 ## Day 3
 
 Ran five synthetic Grover reference cases plus 30 matched SciFact shortlists and 122,880 finite Aer shots for 30 QUBOs. Preserved the initial numerical precision check and independently recomputed feasible objective bounds and optimum-hit counts after rerunning in float64. All 84 tests passed. Redesigned and browser-checked the live Streamlit views, created corresponding Figma and Stitch designs, and sent Saksham the verified milestones from the authorized addresses. [Day 3 results and reproduction commands](DAY3_RESULTS.md).
+
+## Day 4
+
+Completed the 30-claim paired verification pilot and 36 benign local fixture calls. All 96 calls returned parseable verdicts. The assistant-led rationale sample covers 20 actual answers. All 84 current tests passed. Published sanitized metric records, the updated README, repository metadata and workbench screenshots. Sent Saksham the verified milestone by Gmail. [Day 4 methods and results](DAY4_RESULTS.md).

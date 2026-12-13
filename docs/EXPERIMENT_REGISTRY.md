@@ -8,5 +8,6 @@
 | day2-training | Fit using official training labels and frozen fit and validation IDs. Replay under test-input file-open guards reproduced the checkpoint. | [Training](../results/reproduced/day2-training/training.json), [guard](../results/reproduced/day2-training-guard.json) |
 | day2-benchmark | 300 queries, eight arms, three paired primary comparisons | [Report](DAY2_RESULTS.md), [summary](../results/reproduced/day2-benchmark/summary.json), [independent check](../results/reproduced/day2-benchmark/independent-check.json) |
 | day3-quantum | 30 matched SciFact contexts, five synthetic Grover checks and 122,880 noiseless Aer shots | [Report](DAY3_RESULTS.md), [summary](../results/reproduced/day3-quantum/summary.json) |
+| day4-grounding | 30 paired SciFact claims and 36 fixed local context fixtures | [Report](DAY4_RESULTS.md), [summary](../results/reproduced/day4-grounding/summary.json), [per-case metrics](../results/reproduced/day4-grounding/metrics.json) |
 
 [Protocol v1 partition](../results/reproduced/scifact-split-v1.json) fixes 647 fit, 162 validation and 300 test queries by ID. It also fixes the 30-query generation pilot and 10-query manual review sample. Matched retrieval execution is recorded above.
