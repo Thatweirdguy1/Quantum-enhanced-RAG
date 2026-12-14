@@ -1,0 +1,101 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,graphicx,booktabs,url}
+\urlstyle{same}
+\input{results.tex}
+\InputIfFileExists{student-ids.tex}{}{}
+\providecommand{\PrabhavID}{}
+\providecommand{\SameenID}{}
+\providecommand{\SakshamID}{}
+\begin{document}
+\begin{titlepage}
+\centering
+{\Large AMITY UNIVERSITY UTTAR PRADESH\par}
+\vspace{7mm}{\large Amity School of Engineering and Technology\\Department of Computer Science and Engineering\par}
+\vfill
+{\huge\bfseries Q-RAG\par}
+\vspace{5mm}
+{\LARGE Quantum-Enhanced Retrieval-Augmented Generation\par}
+\vspace{10mm}
+{\Large Major Project Report\par}
+\vspace{3mm}
+Bachelor of Technology in Computer Science and Engineering\\Batch 2023--2027 \quad Group 165
+\vfill
+{\large\bfseries Submitted by\par}
+\vspace{3mm}
+Prabhav Goel \PrabhavID\\Sameen Ur Rehman \SameenID\\Saksham Singh \SakshamID
+\vspace{10mm}
+
+{\large\bfseries Project guide\par}
+Dr. Rani
+\vfill
+Noida, India\\December 2026
+\end{titlepage}
+\pagenumbering{roman}
+\chapter*{Declaration}
+\addcontentsline{toc}{chapter}{Declaration}
+We submit this report for the major-project assessment of Group 165. The report distinguishes the recovered historical work from the experiments conducted for the major project. Literature, software, and datasets used in the work are identified in the references. The declarations below take effect upon signature by the corresponding student.
+\vspace{16mm}
+
+\noindent\hrulefill\\Prabhav Goel \hfill Date: \rule{30mm}{.4pt}
+
+\vspace{14mm}\noindent\hrulefill\\Sameen Ur Rehman \hfill Date: \rule{30mm}{.4pt}
+
+\vspace{14mm}\noindent\hrulefill\\Saksham Singh \hfill Date: \rule{30mm}{.4pt}
+
+\chapter*{Certificate}
+\addcontentsline{toc}{chapter}{Certificate}
+This page is reserved for certification of the major project titled \emph{Q-RAG: Quantum-Enhanced Retrieval-Augmented Generation}, submitted by Group 165 of the B.Tech Computer Science and Engineering programme, batch 2023--2027. Certification and approval are subject to review and signature by the designated representatives of the university.
+
+\vspace{25mm}\noindent\rule{65mm}{.4pt}\\Dr. Rani, project guide \hfill Date: \rule{30mm}{.4pt}
+
+\vspace{25mm}\noindent\rule{65mm}{.4pt}\\Department representative \hfill Date: \rule{30mm}{.4pt}
+
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+We thank Dr. Rani for guiding the project and the Department of Computer Science and Engineering for the opportunity to develop it from the earlier minor-project study into an empirical evaluation. We acknowledge the maintainers of BEIR, SciFact, Qiskit Aer, Ollama, and the open model and Python software used in the experiments.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Q-RAG is a local workbench for scientific retrieval and evidence-grounded claim verification. It combines classical retrieval with a learned phase fidelity score and optional simulated Grover and QAOA stages. Controlled retrieval comparisons on 300 SciFact queries found nDCG@10 \Phase{} for trained block fusion and \Classic{} for matched weighted classical fusion. The 95\% paired interval \CI{} leaves the gain inconclusive. Simulated Grover matched Aer and its projected oracle count was examined independently from measured runtime. In the QAOA pilot, \Feas{} of \Shots{} noiseless shots met the context constraint. Ideal and finite-shot frequency decoding differed materially. Local generation returned \ClassVerd{} and \PhaseVerd{} correct verdicts for the two retrieval arms. Both exhibited insufficient-evidence errors. Benign context controls had a floor effect at zero emissions. The report supplies practical implementation details, evidence limits and reproducibility instructions.
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+\chapter{Introduction and problem definition}
+Scientific retrieval-augmented generation must find relevant abstracts, decide which excerpts support a claim, and provide citations that readers can inspect. Adding a phase-sensitive similarity score can change ranking. Adding a circuit can change the context set. These effects do not guarantee a gain in relevance, a better answer, or lower runtime.
+
+\section{Objectives and research questions}
+The project evaluates the effect of phase weighting on matched retrieval, tests rank equivalence conditions, and measures black-box search accounting separately from simulation. It compares QAOA with exact and greedy selection, evaluates evidence citation and abstention, and exposes those measurements in a local demonstration. Hardware feasibility is outside the measured scope. The hypothesis and frozen validation design were established before the confirmatory run. Previously reported outcomes were visible and remain historical.
+
+\chapter{Literature review}
+Lewis et al. condition generation on an external corpus \cite{rag}. BEIR supplies a standard retrieval comparison across data sets, and SciFact annotates both claim labels and rationale sentences \cite{beir,scifact}. BM25 captures lexical relevance and BGE-M3 supplies dense representations \cite{bm25,bge}. RRF merges rank lists, MiniLM reranks matched query-document pairs, and greedy MMR estimates the relevance and diversity trade-off \cite{rrf,mini,mmr}. Grover's search and the Boyer extension establish the oracle counting model. QAOA supplies a variational circuit for the context-selection objective, and Aer supplies the ideal simulator reference \cite{grover,bbht,qaoa,aer}.
+
+\chapter{Requirements and implementation}
+\section{Functional requirements}
+The interface accepts a scientific query, an uploaded TXT/PDF or SciFact corpus choice, and a classical, kernel-only, or full simulation mode. It surfaces scores, source passages, timing traces and the optional grounded answer. It compares retrieval modes with a common query and makes released evidence available separately from historical runs.
+\section{Resource and data requirements}
+The local deployment uses Python, NumPy, SciPy, FAISS or dense matrix scoring, rank-bm25, Qiskit Aer, Streamlit, and an Ollama process for embedding and generation. Exact enumeration is restricted to small QUBOs. Binaries, caches, credentials and private working records are outside the public source package. Data and models are fetched from their specified sources. The research interface identifies simulated results explicitly.
+\section{Architecture}
+The query enters the lexical and dense indexes. Their lists supply a fused candidate pool. A selected scorer assigns relevance to candidates; context selection sees a fixed-size shortlist and produces document IDs. The local generator receives numbered untrusted excerpts, yielding an answer or abstention. Comparison and evaluation views display matched metrics, evidence provenance, and the scope of the reported results.
+\begin{figure}[ht]\centering
+\includegraphics[width=\textwidth]{workbench.png}
+\caption{Live workbench showing a public SciFact example and ranked source passages.}
+\end{figure}
+\section{Module ownership}
+The data and embedding modules handle ingestion and vector caching. The fusion and kernel modules supply scoring, while the Grover and QAOA modules expose circuit and classical comparisons. The generator, security and workbench modules handle prompting, excerpt framing and interaction. Evaluation scripts produce JSON and per-case evidence for independent checks.
+
+\chapter{Experimental methodology and empirical findings}
+\input{study.tex}
+
+\chapter{Limitations and defensive scope}
+The experiments span one corpus, one local generator, and small simulation pilots. Strong claim labels are conditional on evidence; ambiguity and incomplete rationales affect automated scoring. Source-sequence changes can influence the model even when retrieval finds the same annotated document. The first-ten answer review was assistant-led without independent human agreement. The benign formatting checks provide no estimate of malicious-input detection or operational security. Filtered fixtures have externally supplied provenance. Simulator timing depends on the environment, and an oracle model abstracts away cost of constructing the predicate. No hardware execution was measured.
+\chapter{Conclusion and future work}
+Trained phases changed rankings and produced a small positive but statistically inconclusive gain. Exact enumeration remained practical at the tested candidate width. QAOA returned strong ideal objective quality and showed marked readout sensitivity under finite sampling. Generation retained citation and abstention failure modes. Future experiments should broaden retrieval domains, separate annotators for evidence faithfulness, and account for device latency, noise and optimizer shot budgets. A future defense evaluation should include matched benign baselines with sufficient variation to identify effects.
+
+\appendix
+\chapter{Reproducibility and assessment demonstration}
+The public repository is \url{https://github.com/Thatweirdguy1/Quantum-enhanced-RAG}. Use the package readme to set up the pinned Python environment and download the two SciFact releases. Launch the workbench locally and inspect the same query in the three public demo modes. Compare the live result with the saved benchmark view and note that the live simulator timings are single-query observations. The manifest lists the input digests, per-query rankings, quantum shot counts, claim metrics, presentation files, and verification tools.
+\input{references.tex}
+\end{document}

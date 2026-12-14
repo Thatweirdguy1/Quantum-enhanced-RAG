@@ -1,0 +1,25 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,graphicx,booktabs,url}
+\urlstyle{same}
+\input{results.tex}
+\title{Q-RAG: A Matched Evaluation of Phase Fidelity and Simulated Quantum Context Selection}
+\author{\IEEEauthorblockN{Prabhav Goel, Sameen Ur Rehman, and Saksham Singh}
+\IEEEauthorblockA{Department of Computer Science and Engineering\\Amity University Uttar Pradesh, Noida, India}}
+\begin{document}\maketitle
+\begin{abstract}
+We evaluate block-local fidelity and simulated quantum selection for scientific retrieval-augmented generation. Across 300 SciFact queries, trained phase fusion reaches nDCG@10 \Phase{} versus \Classic{} for weighted BM25 and cosine, with paired interval \CI. Grover simulation agrees with Qiskit Aer, while wall-clock costs remain separate from oracle counts. A 30-query QAOA pilot yields \Feas{} feasible outcomes among \Shots{} finite reads, with markedly different ideal and finite frequency-mode decoding quality. Local claim verification and inert marker evaluations show limits in both evidence grounding and attributing defense effects. The code, frozen split and per-case measurements support reproduction.
+\end{abstract}
+\begin{IEEEkeywords}
+scientific claim verification, information retrieval, quantum-inspired fidelity, Grover, QAOA
+\end{IEEEkeywords}
+\section{Introduction and related work}
+Retrieval-augmented generation conditions language models on an external collection \cite{rag}. Its ranking, context selection, and generated decisions require distinct evaluation. BEIR and SciFact supply a retrieval benchmark and evidence-level verification task. Grover and QAOA motivate circuit components, but simulated timing includes classical preprocessing and implementation costs. Q-RAG asks whether a nonlinear block score improves fixed-pool retrieval, how circuit results compare with classical references, and whether different retrieval contexts improve grounded output.
+
+The local workbench exposes query input, ranked sources and citations, a classical-versus-kernel comparison, and simulation measurements. Lexical and dense retrieval generate a candidate pool, optional fidelity fusion changes the ranking, and optional threshold amplification or QUBO selection changes context. A local model reads numbered excerpts and can abstain. Every stage is inspectable and every quantum circuit in this study is simulated.
+\input{study.tex}
+\section{Discussion and threats to validity}
+The single collection, embedding family and local generator limit external validity. Two duplicate test texts motivate the reported sensitivity check. The MiniLM result depends on its fixed quantized export, truncation and candidate set. Official sentence rationales may omit valid evidence. Cite-index accuracy does not establish entailment. The 30-query studies are descriptive, and the six harmless fixtures do not establish security against realistic adversaries. Simulator latency is configuration dependent and hardware advantage was not tested. Historical results use other protocols and are preserved separately.
+\section{Reproducibility and conclusion}
+The repository supplies pinned artifacts, training and evaluation commands, tests, raw rankings and sample counts, and sanitized generation metrics. See \url{https://github.com/Thatweirdguy1/Quantum-enhanced-RAG}. Learned fidelity reordered candidates without a statistically established benefit. QAOA quality depended strongly on readout, and exact enumeration was practical at this width. Stronger evidence requires broader corpora, separately annotated rationale judgments and device-specific resource accounting.
+\input{references.tex}
+\end{document}

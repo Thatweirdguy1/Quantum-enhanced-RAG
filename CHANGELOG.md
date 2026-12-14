@@ -15,3 +15,8 @@
 
 - Added structured local claim verification, gold sentence citation scoring, abstention checks and fixed benign marker ablations.
 - Published the matched metrics, rationale review, updated GitHub overview, and screenshots from three live workbench views.
+
+## Day 5
+
+- Finalized the IEEE paper, university report, 15-slide viva presentation, reproduction guide and case-level evidence verifier.
+- Rechecked all saved rankings, shot classifications, public generation metrics, and live demo navigation before packaging.

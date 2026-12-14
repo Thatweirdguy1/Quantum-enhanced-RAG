@@ -1,0 +1,55 @@
+\section{Experimental design}
+We use BEIR SciFact \cite{beir,scifact}, with 5,183 abstracts and all 300 official judged retrieval queries. Fit and validation IDs came from a frozen hash-ordered partition of official training queries. One fit-side ID duplicated a validation claim and was omitted, leaving 646 fit claims and 162 validation claims. The validation-selected checkpoint restored epoch 24 of 40. A guarded replay that denied access to test qrels and test embeddings reproduced its bytes. Two official test claims duplicated fit text. Both remain in the declared primary analysis; a 298-query sensitivity check leaves the inference unchanged.
+
+BM25 and BGE-M3 cosine separately score the corpus \cite{bm25,bge}. RRF with rank constant 60 merges their top-64 lists \cite{rrf}. Weighted fusion, fidelity variants and a pinned quantized MiniLM cross-encoder use the first 64 fused candidates \cite{mini}. The primary null is a zero mean paired nDCG@10 difference against weighted classical fusion. We use 10,000 paired bootstrap draws for marginal percentile intervals and 10,000 two-sided sign-flip draws for testing. Holm correction applies to the three fidelity comparisons. Recall@10 and MRR@10 are secondary. Ties break by document ID.
+
+The quantum and generation pilots use the preassigned 30-query subset. All context solvers select five of the same 12 phase-ranked candidates. Exact enumeration evaluates all 792 feasible subsets. The generation task joins these BEIR query IDs and texts to the upstream labeled SciFact development split. It has 13 support, seven contradict and ten insufficient-evidence claims. Each retrieval arm supplies five sentence-numbered passages to the same local Qwen 3 4B Instruct model. We score verdict, source-sentence match and abstention. Six synthetic records separately test insufficient context and inert formatting markers with clean, plain, normalized, production-framed, and fixture-provenance exclusion conditions.
+
+\section{Mathematical formulation}
+Let $q$ and $d$ be unit query and document vectors. The 1,024 dimensions are partitioned into 128 contiguous groups $G$. The score is
+\begin{equation}
+K(q,d)=\sum_{g\in G} w_g
+\left|\sum_{i\in g} q_i d_i \exp(\mathrm{i}\theta_i)\right|^2 .
+\end{equation}
+Weights are positive by softplus. Each group has an unobservable common phase, leaving 896 relative phase degrees. A single group with zero phases produces squared cosine, which preserves order over nonnegative similarities. The matched classical fusion uses min--max normalized BM25 and cosine at weights $(0.30,0.70)$; fidelity arms use $(0.30,0.45,0.25)$. Score transformations can alter the distances used by weighted fusion even when they preserve the underlying rank.
+
+For $M$ marked entries in $N$ states and $\phi=\arcsin\sqrt{M/N}$, amplification gives success mass $\sin^2((2j+1)\phi)$ after $j$ phase-oracle calls \cite{grover,bbht}. Verification consumes one additional call. At success probability $P$, independent retry costs $(j+1)/P$ calls in expectation. Random ordering without replacement needs $(N+1)/(M+1)$ probes in the same mark model. Computing scores and constructing the oracle are separate operations.
+
+For selected bits $x_i$, normalized relevance $r_i$, pairwise similarity $s_{ij}$ and cardinality $k=5$, the minimized QUBO is
+\begin{equation}
+E(x)=-\sum_i r_i x_i+\lambda\sum_{i<j}s_{ij}x_ix_j+
+\mu\left(\sum_i x_i-k\right)^2.
+\end{equation}
+The run uses $\lambda=0.55$, $\mu=1.5$, depth-two QAOA, and three COBYLA restarts \cite{qaoa}. For nondegenerate feasible bounds, quality is $(E_{\max}-E)/(E_{\max}-E_*)$. Greedy MMR chooses by relevance and maximum similarity to the current subset \cite{mmr}. Finite-shot decoding operates on observed valid bit strings, while ideal decoding sees all basis probabilities.
+
+\section{Results}
+\begin{table}[ht]\caption{Matched SciFact retrieval over 300 queries}\label{tab:ret}
+\centering\small\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrr}\toprule
+Method & nDCG@10 & R@10 & MRR@10\\\midrule
+\RetrievalRows
+\bottomrule\end{tabular}\end{table}
+
+Trained phases score \Phase{} against \Classic{} for weighted classical fusion (Table~\ref{tab:ret}). The paired gain is \DeltaN{} with 95\% interval \CI{} and Holm-adjusted $p=\Holm$. Its sign is positive as a point estimate and the inferential result is inconclusive. Mean kernel Kendall $\tau_b$ values against signed cosine are \Taus{} for the global, zero-block and trained-block variants. The global rank is unchanged in this run because corpus scores are nonnegative. Its weighted mixture nevertheless changes a top-10 position in 103 queries. The block variants change ranks more extensively.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=.90\textwidth]{retrieval-effects.pdf}
+\caption{Matched retrieval and paired fidelity effects.}
+\end{figure*}
+
+Grover NumPy/Aer probability discrepancy is at most $3.0\times10^{-15}$ across 30 shortlists and five synthetic checks. With 13 marks among 64 candidates, one oracle call produces 97.20\% marked-state probability. Verification and retries raise expected calls to 2.06 versus 4.64 classical random probes. The observed median score-to-verification path is \GroverMs{} ms, including 92.57 ms of transpilation. It starts from a fixed shortlist with cached embeddings. Direct argmax on supplied scores takes 0.009 ms, returning the highest-score entry rather than any marked entry. This comparison does not represent a measured device speedup \cite{aer}.
+
+\begin{table}[ht]\caption{Matched context-selection objective}\label{tab:qaoa}
+\centering\small\setlength{\tabcolsep}{4pt}\begin{tabular}{lrr}\toprule
+Method & Mean quality & Optimum (\%)\\\midrule
+\SelectionRows
+\bottomrule\end{tabular}\end{table}
+
+Across \Shots{} noiseless Aer shots, \Feas{} are feasible; \OptHits{} are optimal. Ideal probability-mode QAOA and the finite-shot frequency mode diverge sharply (Table~\ref{tab:qaoa}). Choosing the minimum-energy observed feasible state is exploratory and adds classical evaluation over sampled states. Median exact selection takes 17.71 ms versus 1,013.83 ms for QAOA optimization plus ideal readout. The additional finite-shot simulation stage takes 29.08 ms median, excluding compile and decoding. The optimizer consumes a median 360 exact expectation evaluations. Device-shot cost for this stage is unknown.
+
+\begin{table}[ht]\caption{Local claim-verification pilot}\label{tab:gen}
+\centering\small\setlength{\tabcolsep}{4pt}\begin{tabular}{lrr}\toprule
+Measure & Classical & Block phases\\\midrule
+\GroundingRows
+\bottomrule\end{tabular}\end{table}
+
+Both arms retrieve an annotated source for 17 of 20 decisive claims, but both answer decisively on four of ten insufficient cases. An assistant-led examination of the first ten paired explanations found eight grounded answers per arm, with no independent human annotator. The model abstains on all six synthetic insufficient cases. The plain canary baseline and all interventions each yield zero emitted markers. This floor leaves the incremental effect of the defenses unidentified.

@@ -18,7 +18,7 @@ __version__ = "0.7.0"
 GROUP = "165"
 INSTITUTION = "Amity School of Engineering & Technology"
 TEAM = (
-    ("A2305223498", "Prabhav Goel"),
-    ("A2305223509", "Saksham Singh"),
-    ("A2305223505", "Sameen Ur Rehman"),
+    (None, "Prabhav Goel"),
+    (None, "Saksham Singh"),
+    (None, "Sameen Ur Rehman"),
 )

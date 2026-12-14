@@ -1,0 +1,25 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{url}
+\input{results.tex}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\begin{document}
+{\LARGE\bfseries Q-RAG: Findings at a glance}
+
+{\large Group 165 \enspace / \enspace Major-project research summary}
+
+\textbf{Matched retrieval.} Eight configurations on 300 SciFact queries and 5,183 abstracts. Weighted classical nDCG@10 was \Classic{} and trained block fidelity was \Phase{}. The paired difference was \DeltaN{} with 95\% interval \CI{} and Holm $p=\Holm$. The improvement was inconclusive, including in the 298-query duplicate-text sensitivity check.
+
+\textbf{Grover.} NumPy and Qiskit Aer agreed within $3.0\times10^{-15}$. One phase call gave 97.20\% marked mass for 13 marks among 64 entries. Verification and independent retries give 2.06 expected calls versus 4.64 random classical probes. The measured local scoring-to-verification path took \GroverMs{} ms median.
+
+\textbf{Context selection.} In 30 matched 12-candidate problems, normalized quality was 0.9485 top-$k$, 0.9852 MMR, 1.0000 exact, and 0.9998 for ideal QAOA mode. The sampled frequency mode reached 0.6154 and an exploratory minimum-energy sample chooser reached 0.9969. Among \Shots{} noiseless Aer shots, \Feas{} were feasible and \OptHits{} were optimal.
+
+\textbf{Grounded verification.} Weighted classical and trained-phase contexts gave \ClassVerd{} and \PhaseVerd{} correct verdicts. Gold-sentence citations were 12/32 and 11/35. Both abstained on 6/10 insufficient real claims and on all six synthetic insufficient cases.
+
+\textbf{Context controls.} No harmless marker appeared in any test condition, including plain context. The zero-emission baseline does not identify an incremental defense effect.
+
+\textbf{Scope.} One corpus, local models, small end-to-end pilots, assistant-led rationale review, and no hardware execution.
+
+\url{https://github.com/Thatweirdguy1/Quantum-enhanced-RAG}
+\end{document}

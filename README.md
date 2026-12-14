@@ -59,3 +59,7 @@ The first fit embeds the corpus and official training queries locally. Subsequen
 | `docs/` | Research methods, limitations and historical reconciliation |
 
 Code is available under the [PolyForm Noncommercial License](LICENSE).
+
+## Final submission package
+
+The [submission index](submission/README.md) links the editable IEEE paper and university report, their PDFs, the 15-slide viva deck, and the reproduction and evidence guides. Use the [final research release](https://github.com/Thatweirdguy1/Quantum-enhanced-RAG/releases/tag/v1.0.0-research) for the checksummed public archive.

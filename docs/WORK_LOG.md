@@ -28,3 +28,7 @@ Ran five synthetic Grover reference cases plus 30 matched SciFact shortlists and
 ## Day 4
 
 Completed the 30-claim paired verification pilot and 36 benign local fixture calls. All 96 calls returned parseable verdicts. The assistant-led rationale sample covers 20 actual answers. All 84 current tests passed. Published sanitized metric records, the updated README, repository metadata and workbench screenshots. Sent Saksham the verified milestone by Gmail. [Day 4 methods and results](DAY4_RESULTS.md).
+
+## Day 5 · Final verification
+
+Independently rescored 2,400 rankings, verified 122,880 shot classifications and reconciled 96 public generation records. Browser verification covered live SciFact retrieval, CSV control, the three-mode comparison and the recorded Evaluation, Safety and Methodology views. Final LaTeX and PowerPoint files are in [the submission index](../submission/README.md). The public copies omit enrollment IDs. The identified university report is compiled separately for the group handoff.
